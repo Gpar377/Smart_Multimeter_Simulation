@@ -176,6 +176,9 @@ Health check endpoint
 
 ## 📝 Sample Data Format
 
+Can use: Sample AC 230V RMS {typical household}(50Hz):
+0, 32.4, 64.5, 95.9, 125.9, 154.0, 179.7, 202.5, 221.9, 237.6, 249.2, 256.6, 259.8, 258.7, 253.4, 244.1, 230.9, 214.2, 194.3, 171.7, 146.8, 119.9, 91.6, 62.3, 32.4, 1.9, -28.7, -58.9, -88.2, -116.1, -142.2, -165.9, -186.9, -204.7, -218.9, -229.2, -235.4, -237.4, -235.1, -228.7, -218.3, -204.2, -186.7, -166.2, -142.9, -117.4, -90.0, -61.2, -31.5, -1.2, 29.2
+
 CSV files should contain one value per line:
 ```
 1.5
@@ -184,26 +187,3 @@ CSV files should contain one value per line:
 1.5
 ...
 ```
-
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-## 📄 License
-
-This project is licensed under the MIT License.
-
-## 👨‍💻 Author
-
-**Gpar377**
-- GitHub: [@Gpar377](https://github.com/Gpar377)
-
-## 🙏 Acknowledgments
-
-- TensorFlow team for the ML framework
-- Flask team for the web framework
-- Inspired by real multimeter functionality
-
----
-
-⭐ Star this repo if you find it useful!

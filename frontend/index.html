@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Based Smart Multimeter System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #f5f5f5;
+            color: #333;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            padding: 25px 30px;
+            border-radius: 8px 8px 0 0;
+            border: 2px solid #1a252f;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+
+        header h1 {
+            font-size: 1.8em;
+            font-weight: normal;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+        }
+
+        header .model {
+            font-size: 0.9em;
+            color: #bdc3c7;
+            letter-spacing: 1px;
+        }
+
+        .status-bar {
+            background: #ecf0f1;
+            border: 2px solid #bdc3c7;
+            border-top: none;
+            padding: 12px 30px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85em;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #27ae60;
+            box-shadow: 0 0 5px #27ae60;
+        }
+
+        .main-interface {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .multimeter-body {
+            background: #34495e;
+            border: 3px solid #2c3e50;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+        }
+
+        .display-panel {
+            background: #1a1a1a;
+            border: 3px solid #000;
+            border-radius: 5px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.5);
+        }
+
+        .lcd-display {
+            background: #2ecc71;
+            color: #000;
+            font-family: 'Courier New', monospace;
+            font-size: 2.5em;
+            font-weight: bold;
+            text-align: right;
+            padding: 15px;
+            border-radius: 3px;
+            letter-spacing: 3px;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .lcd-unit {
+            font-size: 0.6em;
+            margin-left: 10px;
+        }
+
+        .lcd-secondary {
+            background: #95a5a6;
+            color: #000;
+            font-size: 0.9em;
+            padding: 8px 15px;
+            margin-top: 10px;
+            border-radius: 3px;
+            text-align: center;
+        }
+
+        .mode-selector {
+            margin-bottom: 20px;
+        }
+
+        .mode-label {
+            color: #ecf0f1;
+            font-size: 0.85em;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .mode-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .mode-btn {
+            background: #2c3e50;
+            color: #ecf0f1;
+            border: 2px solid #1a252f;
+            padding: 12px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .mode-btn:hover {
+            background: #1a252f;
+            border-color: #3498db;
+        }
+
+        .mode-btn.active {
+            background: #3498db;
+            border-color: #2980b9;
+            color: white;
+        }
+
+        .rotary-selector {
+            background: #2c3e50;
+            border: 2px solid #1a252f;
+            border-radius: 50%;
+            width: 280px;
+            height: 280px;
+            margin: 20px auto;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .rotary-center {
+            width: 80px;
+            height: 80px;
+            background: #e74c3c;
+            border-radius: 50%;
+            border: 3px solid #c0392b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            z-index: 10;
+            position: relative;
+        }
+
+        .rotary-positions {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        .rotary-option {
+            position: absolute;
+            font-size: 0.75em;
+            color: #ecf0f1;
+            font-weight: bold;
+        }
+
+        .analysis-panel {
+            background: white;
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .panel-header {
+            font-size: 1.3em;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .step-indicator::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #bdc3c7;
+            z-index: 0;
+        }
+
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #ecf0f1;
+            border: 2px solid #bdc3c7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #7f8c8d;
+            margin-bottom: 8px;
+        }
+
+        .step.active .step-number {
+            background: #3498db;
+            border-color: #2980b9;
+            color: white;
+        }
+
+        .step.complete .step-number {
+            background: #27ae60;
+            border-color: #229954;
+            color: white;
+        }
+
+        .step-label {
+            font-size: 0.75em;
+            color: #7f8c8d;
+            text-align: center;
+        }
+
+        .step.active .step-label {
+            color: #3498db;
+            font-weight: bold;
+        }
+
+        .input-section {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 1em;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .preset-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .preset-card {
+            background: white;
+            border: 2px solid #dee2e6;
+            padding: 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .preset-card:hover {
+            border-color: #3498db;
+            box-shadow: 0 2px 4px rgba(52, 152, 219, 0.3);
+        }
+
+        .preset-card.selected {
+            background: #3498db;
+            border-color: #2980b9;
+            color: white;
+        }
+
+        .preset-icon {
+            font-size: 1.5em;
+            margin-bottom: 5px;
+        }
+
+        .preset-name {
+            font-size: 0.85em;
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+
+        .preset-value {
+            font-size: 0.7em;
+            opacity: 0.8;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            resize: vertical;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px dashed #dee2e6;
+            border-radius: 5px;
+            cursor: pointer;
+            background: white;
+        }
+
+        .results-container {
+            display: none;
+        }
+
+        .results-container.show {
+            display: block;
+        }
+
+        .result-card {
+            background: white;
+            border: 2px solid #dee2e6;
+            border-radius: 5px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .result-card.highlight {
+            border-color: #3498db;
+            background: #ebf5fb;
+        }
+
+        .result-title {
+            font-size: 0.9em;
+            color: #7f8c8d;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .result-value {
+            font-size: 2em;
+            color: #2c3e50;
+            font-weight: bold;
+        }
+
+        .confidence-meter {
+            margin-top: 15px;
+        }
+
+        .confidence-label {
+            font-size: 0.85em;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .confidence-bar {
+            height: 25px;
+            background: #ecf0f1;
+            border-radius: 5px;
+            overflow: hidden;
+            border: 1px solid #bdc3c7;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #27ae60, #2ecc71);
+            transition: width 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+
+        .measurements-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .measurement-box {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .measurement-label {
+            font-size: 0.75em;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .measurement-value {
+            font-size: 1.5em;
+            color: #2c3e50;
+            font-weight: bold;
+        }
+
+        .waveform-canvas {
+            width: 100%;
+            height: 200px;
+            background: #1a1a1a;
+            border: 2px solid #2c3e50;
+            border-radius: 5px;
+            margin-top: 15px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 0.85em;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .data-table th {
+            background: #f8f9fa;
+            color: #2c3e50;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .data-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        @media (max-width: 1024px) {
+            .main-interface {
+                grid-template-columns: 1fr;
+            }
+
+            .preset-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>AI-BASED SMART MULTIMETER SYSTEM</h1>
+            <div class="model">Model: TinyML-CLASSIFIER v1.0 | Neural Network Classification</div>
+        </header>
+
+        <div class="status-bar">
+            <div class="status-item">
+                <div class="status-indicator"></div>
+                <span>SYSTEM READY</span>
+            </div>
+            <div class="status-item">
+                <span>ML MODEL: LOADED</span>
+            </div>
+            <div class="status-item">
+                <span>BACKEND: CONNECTED</span>
+            </div>
+        </div>
+
+        <div class="main-interface">
+            <div class="multimeter-body">
+                <div class="display-panel">
+                    <div class="lcd-display" id="mainDisplay">
+                        <span>0.00</span>
+                        <span class="lcd-unit" id="displayUnit">V</span>
+                    </div>
+                    <div class="lcd-secondary" id="secondaryDisplay">AWAITING MEASUREMENT</div>
+                </div>
+
+                <div class="mode-selector">
+                    <div class="mode-label">Input Mode</div>
+                    <div class="mode-buttons">
+                        <button class="mode-btn active" onclick="switchInputMode('preset')">PRESET</button>
+                        <button class="mode-btn" onclick="switchInputMode('manual')">MANUAL</button>
+                        <button class="mode-btn" onclick="switchInputMode('upload')">UPLOAD</button>
+                        <button class="mode-btn" onclick="showHelp()">HELP</button>
+                    </div>
+                </div>
+
+                <div class="rotary-selector">
+                    <div class="rotary-positions">
+                        <div class="rotary-option" style="top: 10px; left: 50%; transform: translateX(-50%);">OFF</div>
+                        <div class="rotary-option" style="top: 30px; right: 30px;">V AC</div>
+                        <div class="rotary-option" style="top: 50%; right: 10px; transform: translateY(-50%);">V DC</div>
+                        <div class="rotary-option" style="bottom: 30px; right: 30px;">A DC</div>
+                        <div class="rotary-option" style="bottom: 10px; left: 50%; transform: translateX(-50%);">Ω</div>
+                        <div class="rotary-option" style="bottom: 30px; left: 30px;">A AC</div>
+                        <div class="rotary-option" style="top: 50%; left: 10px; transform: translateY(-50%);">AUTO</div>
+                        <div class="rotary-option" style="top: 30px; left: 30px;">TEST</div>
+                    </div>
+                    <div class="rotary-center" onclick="analyzeDevice()">
+                        ANALYZE
+                    </div>
+                </div>
+            </div>
+
+            <div class="analysis-panel">
+                <div class="panel-header">Device Analysis Workflow</div>
+
+                <div class="step-indicator">
+                    <div class="step active" id="step1">
+                        <div class="step-number">1</div>
+                        <div class="step-label">Input Data</div>
+                    </div>
+                    <div class="step" id="step2">
+                        <div class="step-number">2</div>
+                        <div class="step-label">Feature Extract</div>
+                    </div>
+                    <div class="step" id="step3">
+                        <div class="step-number">3</div>
+                        <div class="step-label">ML Classify</div>
+                    </div>
+                    <div class="step" id="step4">
+                        <div class="step-number">4</div>
+                        <div class="step-label">Identify Device</div>
+                    </div>
+                </div>
+
+                <div id="inputSection">
+                    <div class="input-section" id="presetSection">
+                        <div class="section-title">Select Test Device</div>
+                        <div class="preset-grid">
+                            <div class="preset-card" onclick="loadPreset('led_red', this)">
+                                <div class="preset-icon">🔴</div>
+                                <div class="preset-name">Red LED</div>
+                                <div class="preset-value">~2.0V</div>
+                            </div>
+                            <div class="preset-card" onclick="loadPreset('led_blue', this)">
+                                <div class="preset-icon">🔵</div>
+                                <div class="preset-name">Blue LED</div>
+                                <div class="preset-value">~3.2V</div>
+                            </div>
+                            <div class="preset-card" onclick="loadPreset('battery_aa', this)">
+                                <div class="preset-icon">🔋</div>
+                                <div class="preset-name">AA Battery</div>
+                                <div class="preset-value">1.5V</div>
+                            </div>
+                            <div class="preset-card" onclick="loadPreset('battery_lipo', this)">
+                                <div class="preset-icon">🔋</div>
+                                <div class="preset-name">LiPo Battery</div>
+                                <div class="preset-value">3.7V</div>
+                            </div>
+                            <div class="preset-card" onclick="loadPreset('resistor_1k', this)">
+                                <div class="preset-icon">⚡</div>
+                                <div class="preset-name">1kΩ Resistor</div>
+                                <div class="preset-value">Standard</div>
+                            </div>
+                            <div class="preset-card" onclick="loadPreset('resistor_10k', this)">
+                                <div class="preset-icon">⚡</div>
+                                <div class="preset-name">10kΩ Resistor</div>
+                                <div class="preset-value">Pull-up</div>
+                            </div>
+                            <div class="preset-card" onclick="loadPreset('motor', this)">
+                                <div class="preset-icon">⚙️</div>
+                                <div class="preset-name">DC Motor</div>
+                                <div class="preset-value">Variable I</div>
+                            </div>
+                            <div class="preset-card" onclick="loadPreset('mains_us', this)">
+                                <div class="preset-icon">🔌</div>
+                                <div class="preset-name">US Mains</div>
+                                <div class="preset-value">120V AC</div>
+                            </div>
+                            <div class="preset-card" onclick="loadPreset('mains_eu', this)">
+                                <div class="preset-icon">🔌</div>
+                                <div class="preset-name">EU Mains</div>
+                                <div class="preset-value">230V AC</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="input-section" id="manualSection" style="display: none;">
+                        <div class="section-title">Manual Signal Input</div>
+                        <textarea id="signalInput" placeholder="Enter comma-separated values (e.g., 1.2, 3.4, 2.1, 4.5, ...)&#10;Example DC: 5.0, 5.01, 4.99, 5.02, 5.0, ...&#10;Example AC: 0, 50, 100, 50, 0, -50, -100, -50, 0, ..."></textarea>
+                    </div>
+
+                    <div class="input-section" id="uploadSection" style="display: none;">
+                        <div class="section-title">Upload CSV File</div>
+                        <input type="file" id="csvFile" accept=".csv" onchange="handleFileUpload(event)">
+                        <p style="color: #7f8c8d; font-size: 0.8em; margin-top: 10px;">
+                            Format: Single column of voltage/current/resistance values
+                        </p>
+                    </div>
+                </div>
+
+                <div class="results-container" id="resultsSection">
+                    <div class="result-card highlight">
+                        <div class="result-title">Identified Device</div>
+                        <div class="result-value" id="deviceName">Unknown Device</div>
+                        <div style="color: #7f8c8d; margin-top: 8px; font-size: 0.9em;" id="deviceDesc">Awaiting analysis</div>
+                    </div>
+
+                    <div class="result-card">
+                        <div class="result-title">Measurement Classification</div>
+                        <div class="result-value" id="measurementType" style="font-size: 1.5em;">Not Measured</div>
+                        
+                        <div class="confidence-meter">
+                            <div class="confidence-label">
+                                <span>Classification Confidence</span>
+                                <span id="confidencePercent">0%</span>
+                            </div>
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" id="confidenceFill" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section-title" style="margin-top: 20px;">Extracted Features</div>
+                    <div class="measurements-grid">
+                        <div class="measurement-box">
+                            <div class="measurement-label">Mean</div>
+                            <div class="measurement-value" id="featMean">--</div>
+                        </div>
+                        <div class="measurement-box">
+                            <div class="measurement-label">Std Dev</div>
+                            <div class="measurement-value" id="featStd">--</div>
+                        </div>
+                        <div class="measurement-box">
+                            <div class="measurement-label">RMS</div>
+                            <div class="measurement-value" id="featRms">--</div>
+                        </div>
+                    </div>
+
+                    <div class="section-title" style="margin-top: 20px;">Signal Waveform</div>
+                    <canvas class="waveform-canvas" id="waveformCanvas"></canvas>
+
+                    <div class="section-title" style="margin-top: 20px;">Detailed Analysis</div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Parameter</th>
+                                <th>Value</th>
+                                <th>Unit</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="detailsTable">
+                            <tr>
+                                <td>Measurement Type</td>
+                                <td id="detailType">--</td>
+                                <td id="detailUnit">--</td>
+                                <td id="detailStatus">--</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSignal = null;
+        let selectedPreset = null;
+
+        const devicePresets = {
+            led_red: Array.from({length: 1000}, () => (2.0 + Math.random() * 0.1).toFixed(3)),
+            led_blue: Array.from({length: 1000}, () => (3.2 + Math.random() * 0.15).toFixed(3)),
+            battery_aa: Array.from({length: 1000}, () => (1.5 + Math.random() * 0.05).toFixed(3)),
+            battery_lipo: Array.from({length: 1000}, () => (3.7 + Math.random() * 0.1).toFixed(3)),
+            resistor_1k: Array.from({length: 1000}, () => (1000 + Math.random() * 5).toFixed(2)),
+            resistor_10k: Array.from({length: 1000}, () => (10000 + Math.random() * 50).toFixed(2)),
+            motor: Array.from({length: 1000}, () => (0.3 + Math.random() * 0.5).toFixed(3)),
+            mains_us: Array.from({length: 1000}, (_, i) => (Math.sin(i * 0.0628 * 1.2) * 170 + Math.random() * 2).toFixed(2)),
+            mains_eu: Array.from({length: 1000}, (_, i) => (Math.sin(i * 0.0628) * 325 + Math.random() * 2).toFixed(2))
+        };
+
+        function switchInputMode(mode) {
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            document.getElementById('presetSection').style.display = mode === 'preset' ? 'block' : 'none';
+            document.getElementById('manualSection').style.display = mode === 'manual' ? 'block' : 'none';
+            document.getElementById('uploadSection').style.display = mode === 'upload' ? 'block' : 'none';
+        }
+
+        function loadPreset(presetName, element) {
+            document.querySelectorAll('.preset-card').forEach(card => card.classList.remove('selected'));
+            element.classList.add('selected');
+            
+            currentSignal = devicePresets[presetName].map(v => parseFloat(v));
+            selectedPreset = presetName;
+            
+            const preview = currentSignal[0];
+            document.getElementById('mainDisplay').innerHTML = `<span>${preview}</span><span class="lcd-unit">V</span>`;
+            document.getElementById('secondaryDisplay').textContent = 'DEVICE CONNECTED - READY TO ANALYZE';
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const text = e.target.result;
+                const values = text.split(/[\n,]/).map(v => v.trim()).filter(v => v && !isNaN(v));
+                document.getElementById('signalInput').value = values.join(', ');
+                currentSignal = values.map(v => parseFloat(v));
+                document.getElementById('secondaryDisplay').textContent = `${values.length} SAMPLES LOADED`;
+            };
+            reader.readAsText(file);
+        }
+
+        function updateStep(stepNum) {
+            for (let i = 1; i <= 4; i++) {
+                const step = document.getElementById(`step${i}`);
+                if (i < stepNum) {
+                    step.classList.add('complete');
+                    step.classList.remove('active');
+                } else if (i === stepNum) {
+                    step.classList.add('active');
+                    step.classList.remove('complete');
+                } else {
+                    step.classList.remove('active', 'complete');
+                }
+            }
+        }
+
+        async function analyzeDevice() {
+            console.log('=== ANALYZE BUTTON CLICKED ===');
+            console.log('Current signal exists:', !!currentSignal);
+            console.log('Signal length:', currentSignal ? currentSignal.length : 0);
+            
+            if (!currentSignal) {
+                const manualInput = document.getElementById('signalInput').value;
+                if (manualInput) {
+                    currentSignal = manualInput.split(',').map(v => parseFloat(v.trim())).filter(v => !isNaN(v));
+                }
+            }
+
+            if (!currentSignal || currentSignal.length === 0) {
+                alert('Please select a device preset or enter signal data');
+                return;
+            }
+
+            document.getElementById('secondaryDisplay').textContent = 'ANALYZING...';
+            updateStep(2);
+
+            setTimeout(() => updateStep(3), 500);
+
+            try {
+                console.log('Sending request to backend...');
+                const response = await fetch('http://localhost:5000/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ signal: currentSignal })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Backend not responding');
+                }
+
+                const result = await response.json();
+                console.log('Backend response:', result);
+                setTimeout(() => {
+                    updateStep(4);
+                    displayResults(result);
+                }, 500);
+
+            } catch (error) {
+                console.error('ERROR:', error);
+                document.getElementById('secondaryDisplay').textContent = 'ERROR: BACKEND OFFLINE';
+                alert('Error: Make sure backend is running on port 5000\nRun: python app.py');
+                updateStep(1);
+            }
+        }
+
+        function displayResults(result) {
+            document.getElementById('mainDisplay').innerHTML = 
+                `<span>${result.reading}</span><span class="lcd-unit">${result.unit}</span>`;
+            document.getElementById('secondaryDisplay').textContent = result.device.toUpperCase();
+
+            document.getElementById('deviceName').textContent = result.device;
+            document.getElementById('deviceDesc').textContent = result.description;
+            document.getElementById('measurementType').textContent = result.type;
+
+            const confidence = (result.confidence * 100).toFixed(1);
+            document.getElementById('confidencePercent').textContent = confidence + '%';
+            document.getElementById('confidenceFill').style.width = confidence + '%';
+            document.getElementById('confidenceFill').textContent = confidence + '%';
+
+            if (result.features) {
+                document.getElementById('featMean').textContent = result.features.mean.toFixed(2);
+                document.getElementById('featStd').textContent = result.features.std.toFixed(2);
+                document.getElementById('featRms').textContent = result.features.rms.toFixed(2);
+            }
+
+            document.getElementById('detailType').textContent = result.type;
+            document.getElementById('detailUnit').textContent = result.unit;
+            document.getElementById('detailStatus').textContent = 'NORMAL';
+
+            document.getElementById('resultsSection').classList.add('show');
+            drawWaveform(currentSignal);
+        }
+
+        function drawWaveform(signal) {
+            const canvas = document.getElementById('waveformCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            ctx.strokeStyle = '#2ecc71';
+            ctx.lineWidth = 2;
+
+            const maxVal = Math.max(...signal.map(Math.abs));
+            const step = canvas.width / signal.length;
+            const midY = canvas.height / 2;
+
+            ctx.beginPath();
+            signal.forEach((val, i) => {
+                const x = i * step;
+                const y = midY - (val / maxVal) * (midY - 20);
+                i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+
+            ctx.strokeStyle = '#95a5a6';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(0, midY);
+            ctx.lineTo(canvas.width, midY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+
+        function showHelp() {
+            alert('SMART MULTIMETER HELP\n\n' +
+                  '1. Select input mode (PRESET/MANUAL/UPLOAD)\n' +
+                  '2. Choose a device or enter data\n' +
+                  '3. Click ANALYZE button\n' +
+                  '4. View results and waveform\n\n' +
+                  'Ensure backend is running:\n' +
+                  'python app.py');
+        }
+    </script>
+</body>
+</html>
